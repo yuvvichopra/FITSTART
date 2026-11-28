@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, send_file, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
@@ -56,6 +56,15 @@ def create_app(config_name=None):
     app.register_blueprint(nutrition_bp, url_prefix='/nutrition')
     app.register_blueprint(habits_bp, url_prefix='/habits')
     app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
+
+    # Dedicated Google Search Console HTML verification route (registered before 404 handler)
+    @app.route('/google0ef7eca96087771c.html')
+    def google_site_verification():
+        root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+        verification_path = os.path.join(root_dir, 'google0ef7eca96087771c.html')
+        if os.path.isfile(verification_path):
+            return send_file(verification_path, mimetype='text/html')
+        return Response("google-site-verification: google0ef7eca96087771c.html", mimetype='text/html')
 
     # Error handlers
     @app.errorhandler(404)
